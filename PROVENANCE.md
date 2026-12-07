@@ -43,9 +43,7 @@ Tracks upstream sources, pinned commits, licenses, and local edits for every ski
 - **Skills:** `gemini-frontend-design`
 - **Local edits:** None.
 
-## Personal & first-party skills (7 skills)
+## Personal & first-party skills (5 skills)
 
 - **`axiomatic-design`, `converge-architecture`**: Custom architecture & coupling-audit skills (compose with `codebase-design`, `grilling`, `domain-modeling`, and `improve-codebase-architecture`).
 - **`relay-start`, `relay-end`, `relay-scaffold`**: 2-file session-relay workflow (`AGENTS.md` + `STATE.md`); upstream standalone repo at https://github.com/xuqitengrx-ctrl/relay.
-- **`chat-polish`**: Naturalizing short casual workplace chat messages.
-- **`herdr`**: CLI control skill for the Herdr terminal multiplexer (`HERDR_ENV=1`).

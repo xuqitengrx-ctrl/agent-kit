@@ -8,7 +8,7 @@ Personal global engineering rules (`AGENTS.md`) and a curated, cross-harness sta
 agent-kit/
 ├── AGENTS.md          # Universal global engineering rules
 ├── PROVENANCE.md      # Upstream sources, pinned SHAs, licenses, and local edits
-├── skills/            # 40 portable skills (flat skills/<name>/SKILL.md)
+├── skills/            # 38 portable skills (flat skills/<name>/SKILL.md)
 └── scripts/
     ├── sync.ps1       # Windows: junctions skills + syncs AGENTS.md
     └── sync.sh        # macOS/Linux: symlinks skills + syncs AGENTS.md
@@ -56,7 +56,7 @@ git -C ~/.agent-kit pull && bash ~/.agent-kit/scripts/sync.sh
 - **`AGENTS.md` stays clean online:** Sync writes `AGENTS.md` to `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`, and existing T3 Antigravity profiles. If a local `AGENTS.md` already has a machine-managed `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block, sync preserves that local block while keeping the repo copy pure. `~/.claude/CLAUDE.md` is not modified.
 - **Optional flags:** `-SkillsOnly` / `-AgentsOnly` (PowerShell) or `--skills-only` / `--agents-only` (bash).
 
-## Included Skills (40)
+## Included Skills (38)
 
 - **Adversarial review, verification & code archaeology (`backnotprop/pstack`, 17):**
   `arena`, `benchmark-checklist`, `blast-radius`, `bro`, `correct`, `create-verification-skill`, `how`, `in-your-own-words`, `interrogate`, `maintain-verification-skill`, `reframe`, `sharpen`, `teach`, `technical-writing`, `typescript-best-practices`, `unslop`, `why`
@@ -64,7 +64,7 @@ git -C ~/.agent-kit pull && bash ~/.agent-kit/scripts/sync.sh
   `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grilling`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `setup-ts-deep-modules`, `tdd`, `writing-for-agents`
 - **UI & accessibility (3):**
   `better-accessibility`, `improve-ui`, `gemini-frontend-design`
-- **Personal workflow & architecture (7):**
-  `axiomatic-design`, `converge-architecture`, `chat-polish`, `herdr`, `relay-start`, `relay-end`, `relay-scaffold`
+- **Personal workflow & architecture (5):**
+  `axiomatic-design`, `converge-architecture`, `relay-start`, `relay-end`, `relay-scaffold`
 
 See [PROVENANCE.md](PROVENANCE.md) for upstream attributions, pinned commits, licenses, and local edits.
