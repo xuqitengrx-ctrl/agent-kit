@@ -1,0 +1,5 @@
+interface:
+  display_name: "Converge Architecture"
+  short_description: "Audit coupling and drift, then converge and lock in"
+policy:
+  allow_implicit_invocation: false

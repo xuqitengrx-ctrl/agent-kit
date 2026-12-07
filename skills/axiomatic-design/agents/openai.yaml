@@ -1,0 +1,3 @@
+interface:
+  display_name: "Axiomatic Design"
+  short_description: "FR×DP matrix for functional coupling analysis"
