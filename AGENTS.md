@@ -23,6 +23,8 @@ Project-level `AGENTS.md` and explicit user instructions take precedence when re
 ## 4. Disciplined Execution & Escalation
 - **Ground in current reality**: Read the project's `AGENTS.md`, relevant design/state docs (when present), and the actual target code before planning or editing. Before changing ≥3 files or steps, map the plan first; when an algorithm, format, or library choice is unclear, check primary specs or established prior art rather than guessing.
 - **Verify every claim**: Never relay unverified worker output or assumptions as fact—read critical changed code and check fresh test/command output yourself.
+- **Scoped delegation & LoC accounting**: Keep every delegated task strictly within the current slice—no uncalled future-slice hooks, speculative flags, or test-only production exports. Require implementation workers to report a net LoC split (`prod` vs `tests`) and justify any file or test addition over 100 net lines.
+- **Lean-first reviews**: Reviewers must flag mock-heavy tests, hand-rolled mock servers, test bloat, uncalled future-slice code, test-only production exports, and layered patch-on-patch guards as must-fix, and must not request speculative tests or redundant internal guards outside the spec.
 - **Stop at design surprises**: If implementation reveals an approved design or assumption is wrong in the code, pause and surface the conflict before silently changing course.
 - **3-strike rule**: After three failed attempts at the same root cause, stop, summarize what was tried and why it failed, and escalate instead of thrashing.
 
