@@ -53,6 +53,11 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
+**Test & complexity review**
+
+- Flag cross-layer test duplication (E2E re-testing invariants already covered by unit suites), pure logic or simulated races placed inside slow E2E/browser harnesses instead of owning unit suites, false-positive or tautological assertions that pass without proving their target contract, and uninvoked teardown/cleanup paths.
+- Report net LoC by `prod / tests / generated / docs`. Treat counts as descriptive. Separate mechanical formatting from semantic changes and assess whether ownership, new state, dependencies, failure modes, and distinct outcomes tested justify material complexity. Never request compressing, splitting, or removing useful code to meet a line-count target.
+
 ### 4. Spawn both sub-agents in parallel
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return.
@@ -60,8 +65,8 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The list of standards-source files you found in step 3, plus **the smell baseline and Test & complexity review rules from step 3** pasted in full (the sub-agent has no other access to them).
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) any test-contract or complexity issue (cross-layer duplication, wrong test seam, false-positive/tautological assertions, uninvoked teardown, or material complexity without a clear justification). Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 450 words."
 
 **Spec sub-agent prompt** should include:
 

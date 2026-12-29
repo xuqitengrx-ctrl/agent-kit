@@ -21,7 +21,7 @@ Tracks upstream sources, pinned commits, licenses, and local edits for every ski
 - **Skills:** `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-me`, `grilling`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `setup-ts-deep-modules`, `tdd`, `writing-for-agents`
 - **Local edits:**
   - `improve-codebase-architecture/SKILL.md`: clarified that `GLOSSARY.md` and `docs/adr/` are optional (`if they exist`, infer vocabulary from the codebase when absent rather than inventing or asking for a glossary).
-  - `code-review/SKILL.md`: removed the dangling `/setup-matt-pocock-skills` reference and generalized issue-fetching instructions to use the repo's issue tracker CLI or tools.
+  - `code-review/SKILL.md`: removed the dangling `/setup-matt-pocock-skills` reference, generalized issue-fetching instructions to use the repo's issue tracker CLI or tools, and added test-contract and LoC-sanity checks to the Standards axis.
 
 ### jakubkrehel/skills (1 skill)
 - **Source:** https://github.com/jakubkrehel/skills (as indexed by `ibelick/ui-skills`)
@@ -43,7 +43,8 @@ Tracks upstream sources, pinned commits, licenses, and local edits for every ski
 - **Skills:** `gemini-frontend-design`
 - **Local edits:** None.
 
-## Personal & first-party skills (5 skills)
+## Personal & first-party skills (6 skills)
 
 - **`axiomatic-design`, `converge-architecture`**: Custom architecture & coupling-audit skills (compose with `codebase-design`, `grilling`, `domain-modeling`, and `improve-codebase-architecture`).
+- **`prune-codebase`**: Whole-repo code/test subtraction and oracle-truth audit skill.
 - **`relay-start`, `relay-end`, `relay-scaffold`**: 2-file session-relay workflow (`AGENTS.md` + `STATE.md`); upstream standalone repo at https://github.com/xuqitengrx-ctrl/relay.
