@@ -1,6 +1,6 @@
 # agent-kit
 
-Personal global engineering rules (`AGENTS.md`) and a curated, cross-harness stack of portable agent skills for **Codex** and **Antigravity** (including T3 Code profiles).
+Personal global engineering rules (`AGENTS.md`) and a curated, cross-harness stack of portable agent skills for **Codex**, **Kimi Code**, and **Antigravity** (including T3 Code profiles).
 
 ## Layout
 
@@ -54,9 +54,10 @@ git -C ~/.agent-kit pull && bash ~/.agent-kit/scripts/sync.sh
 ### How sync stays safe
 - **Single source of truth:** Skills are linked directly from `~/.agent-kit/skills/<name>` into `~/.agents/skills` and `~/.codex/skills` via Windows directory junctions / POSIX symlinks. For Antigravity (which skips child directory junctions inside `skills/` on Windows), `sync` configures `skills.json` with resolved absolute paths to `./skills/` and `~/.agents/skills/` instead of placing child links in `~/.gemini/config/skills`.
 - **Local skills:** Sync keeps custom entries in `skills.json` and real skill directories under `~/.gemini/config/skills`. In `~/.agents/skills` and `~/.codex/skills`, it replaces same-name directories with links. Move any conflicting local skills before syncing.
+- **Kimi Code** reads shared rules from `~/.agents/AGENTS.md` and skills from `~/.agents/skills/`. No Kimi-specific copy is needed.
 - **Antigravity migration:** Sync removes legacy skill links under `~/.gemini/config/skills` only after the global and all existing T3 profile configurations succeed. If a configuration fails, fix the error and rerun sync. Earlier configuration updates can remain in place.
 - **Removed repo skills prune cleanly:** If a skill is removed from `agent-kit/skills/`, re-running `sync` removes dead links that pointed into `agent-kit/skills/`.
-- **`AGENTS.md` stays clean online:** Sync writes `AGENTS.md` to `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`, and existing T3 Antigravity profiles. If a local `AGENTS.md` already has a machine-managed `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block, sync preserves that local block while keeping the repo copy pure.
+- **`AGENTS.md` stays clean online:** Sync writes `AGENTS.md` to `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`, and existing T3 Antigravity profiles. If a local `AGENTS.md` already has a machine-managed `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block, sync preserves that local block while keeping the repo copy pure.
 - **Optional flags:** `-SkillsOnly` / `-AgentsOnly` (PowerShell) or `--skills-only` / `--agents-only` (bash).
 
 ## Included Skills (38)

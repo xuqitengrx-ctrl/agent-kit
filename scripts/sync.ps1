@@ -13,7 +13,7 @@ Syncs AGENTS.md and all portable skills from this repo into local agent harnesse
   ensures <profile>/config/skills junctions to ~/.gemini/config/skills (for
   Antigravity-local skills), and removes legacy child junctions to ./skills/ under
   ~/.gemini/config/skills (Antigravity skips child junctions inside skills/ on Windows).
-- Copies ./AGENTS.md to ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
+- Copies ./AGENTS.md to ~/.agents/AGENTS.md, ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
   ~/.t3/userdata/providers/antigravity/*/AGENTS.md profiles.
   If a target AGENTS.md already starts with a machine-local <!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->
   block, that block is preserved above the synced AGENTS.md.
@@ -274,6 +274,7 @@ if (-not $AgentsOnly) {
 
 if (-not $SkillsOnly) {
   $agentTargets = [System.Collections.Generic.List[string]]::new()
+  $agentTargets.Add((Join-Path $HOME '.agents\AGENTS.md'))
   $agentTargets.Add((Join-Path $HOME '.codex\AGENTS.md'))
   $agentTargets.Add((Join-Path $HOME '.gemini\AGENTS.md'))
 

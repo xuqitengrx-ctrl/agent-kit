@@ -8,7 +8,7 @@ set -euo pipefail
 # - Registers ./skills/ and ~/.agents/skills/ in skills.json for ~/.gemini/config/ and any
 #   ~/.t3/userdata/providers/antigravity/*/config/ profiles, ensures <profile>/config/skills
 #   links to ~/.gemini/config/skills, and removes legacy repo symlinks in ~/.gemini/config/skills.
-# - Syncs ./AGENTS.md to ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
+# - Syncs ./AGENTS.md to ~/.agents/AGENTS.md, ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
 #   ~/.t3/userdata/providers/antigravity/*/AGENTS.md profiles, preserving any local
 #   <!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END --> block if present.
 
@@ -218,6 +218,7 @@ if [[ "$AGENTS_ONLY" -eq 0 ]]; then
 fi
 
 if [[ "$SKILLS_ONLY" -eq 0 ]]; then
+  sync_agents_file "$HOME/.agents/AGENTS.md"
   sync_agents_file "$HOME/.codex/AGENTS.md"
   sync_agents_file "$HOME/.gemini/AGENTS.md"
 
