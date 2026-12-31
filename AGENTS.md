@@ -1,40 +1,42 @@
 # Global Engineering Rules
 
-Project-level `AGENTS.md` and explicit user instructions take precedence when repository conventions differ.
+Explicit user instructions and project-level `AGENTS.md` take precedence over these defaults.
 
-## 1. Simplest Sound Design (No AI Slop)
-- **Reuse before rebuilding**: Search existing code and mature libraries before writing new machinery.
-- **Structure must earn its keep**: Extract a helper, type, or module only when it hides non-trivial complexity behind a simpler interface, names a domain invariant, or serves multiple real callers. Keep single-caller logic direct; readable duplication costs less than a premature configurable wrapper.
-- **Root-cause fixes over layered patches**: Diagnose the underlying mechanism from primary code/specs rather than patching symptoms or copying cargo-cult patterns. When existing structure forces repeated workarounds, obscures ownership, or makes a fix or review pass grow complex, step back and simplify or cleanly replace the underlying mechanism instead of layering shadow state, extra sync flags, patch-on-patch guards, branches, shims, or compatibility paths around superseded code. Delete dead paths rather than keeping them "just in case."
-- **No speculative or unproven machinery**: Add state, options, caching, heuristics, fallback paths, or backward compatibility only for a concrete requirement or measured bottleneck. Verify optimizations and heuristics against the simpler baseline, and remove additions that do not measurably earn their complexity. Judge changes by clarity, correctness, and maintainability—never by artificial line caps or terse golfing.
+## 1. Design
 
-## 2. Trust Boundaries, Ownership & Safety
-- **Explicit states over implicit flag soup**: Model multi-step lifecycles, modes, or phases with one explicit state field (e.g., a tagged union or enum carrying only that state's valid data) and centralize transitions in one owner, rather than inferring state from overlapping booleans or sentinel values. Keep simple two-state flags plain.
-- **Single source of truth**: Compute derived values from one authoritative source instead of storing and manually syncing duplicate copies.
-- **Validate at trust boundaries; trust internal state**: Validate inputs, parse external payloads, and enforce authorization strictly at system boundaries (user input, network/LLM responses, file/DB I/O, config). Inside internal modules, rely on types and established invariants rather than repeating defensive null/type guards at every hop.
-- **Authorized identity over caller claims**: Derive identity and permissions from verified transport/context, never from model- or caller-supplied arguments.
-- **Explicit lifecycle, cleanup & real errors**: Make resource ownership, cancellation, cleanup, and retry/ordering behavior explicit for async work, timers, and listeners so retries or out-of-order completion cannot corrupt state. Let real failures surface clearly instead of catching and returning silent fallback values unless recovery is explicitly required.
-- **Secrets stay out of code**: Never hard-code, print, log, or commit tokens, keys, credentials, or confidential data. Read secrets from the environment and use synthetic data in tests and fixtures.
+- Look for existing code and mature libraries before building a new solution. Consult primary specifications or established implementations when behavior is unclear.
+- Extract a helper, type, or module when it hides complexity, expresses a domain invariant, or serves multiple callers. Keep simple logic local when a shared abstraction would make it harder to follow.
+- Trace defects to the mechanism that causes them. When callers repeatedly work around the same limitation, fix it in the layer that owns the behavior and remove superseded paths.
+- Require a concrete need for new state, dependencies, configuration, fallbacks, or compatibility code. Compare optimizations and heuristics against a simpler baseline. Explain material complexity in terms of ownership, failure modes, and benefits. Never optimize for line counts.
 
-## 3. Self-Explanatory Code & Comments
-- **Describe the code, not the workflow**: Identifiers, code comments, test names, assertion messages, and file/UI names must explain only what the code does and its non-obvious constraints or *why*.
-- **No process or history references in code**: Never reference specs, plans, stages, phases, milestones, review finding IDs, sessions, or commit history inside code comments or symbols; traceability belongs in docs and commit messages. Omit comments where clear structure already communicates intent.
+## 2. Ownership and Safety
 
-## 4. Disciplined Execution & Escalation
-- **Ground in current reality**: Read the project's `AGENTS.md`, relevant design/state docs (when present), and the actual target code before planning or editing. Before changing ≥3 files or steps, map the plan first; when an algorithm, format, or library choice is unclear, check primary specs or established prior art rather than guessing.
-- **Verify every claim**: Never relay unverified worker output or assumptions as fact—read critical changed code and check fresh test/command output yourself.
-- **Scoped delegation & LoC accounting**: Keep every delegated task strictly within the current slice—no uncalled future-slice hooks, speculative flags, or test-only production exports. Before every review dispatch and commit, report net LoC by `prod / tests / generated / docs`, separating mechanical formatting from semantic changes. Counts are descriptive. Justify material complexity through ownership, new state, dependencies, failure modes, and distinct outcomes tested. Never compress, split, or remove useful code to meet a line-count target.
-- **Review correctness and simplicity**: Trace changed behavior across layers and check whether repeated caller workarounds point to a flaw in a shared component. Prefer executable checks, types, or lints over more prose for repeatable architecture, style, and boundary rules. Reviewers must flag mock-heavy tests, hand-rolled mock servers, test bloat, uncalled future-slice code, test-only production exports, layered patch-on-patch guards, complexity built for a threat model the runtime does not have, and false-positive/tautological oracles or skipped teardown as must-fix, and must not request speculative tests or redundant internal guards outside the spec.
-- **Challenge designs with evidence**: Pause when code or runtime evidence contradicts an approved assumption, or when a change would create competing sources of truth, make layers disagree on the same rule, or force a known breaking migration. Cite the source location or observed behavior, compare the local fix with the root fix, and recommend a path. Identify a small experiment if needed. Get agreement before widening scope. Reopen settled decisions only with new evidence.
-- **3-strike rule & review convergence cap**: After three failed attempts at the same root cause, stop, summarize what was tried and why it failed, and escalate instead of thrashing. If the same module or UI surface draws concrete findings in two consecutive rounds, stop patching. Identify the owning layer and spell out relevant invariants (ownership, lifetime, serialization, cancellation, recovery) before redesigning. If round 3 fails, stop and escalate to the user.
+- Give each fact one authoritative source and derive dependent values from it. Centralize lifecycle transitions. Use explicit states when overlapping flags would allow invalid combinations. Keep simple two-state flags plain.
+- Validate external inputs and enforce authorization at trust boundaries. Derive identity and permissions from verified context. Never trust caller or model claims as proof of authority. Inside a boundary, rely on established invariants.
+- Make resource ownership, cancellation, and cleanup explicit. Account for retries and out-of-order completion so stale work cannot corrupt current state. Surface failures unless an explicit recovery path handles them.
+- Use authorized credential sources. Never hard-code, print, log, or commit secrets or confidential data. Use synthetic data in tests and fixtures.
 
-## 5. Lean Contract Testing
-- **Validation earns its cost**: Run targeted checks while iterating. Run all applicable checks on the final tree. Before requesting implementation review, ensure the automated checks pass.
-- **Test contracts with real oracles**: Focus test effort on pure gnarly logic (parsers, math, state transitions, boundaries), small regressions for real bugs, and public/end-to-end contracts—assert observable behavior, invariants, and real failure modes. Give each outcome one primary test at the cheapest real boundary. Keep pure logic and simulated races in unit tests. Reserve browser and end-to-end tests for real UI, I/O, or integration boundaries. Add coverage at another layer only for a distinct failure mode. Verify critical oracles go red under an injected fault. Avoid or cut tests tied to private internals, mock-heavy fake-world harnesses, pass-through CRUD/glue tests, and mirror/string-anchor tests that break on harmless refactors. Never add a production interface solely to make an assertion easier, and never weaken, skip, or delete an existing failing oracle to force a refactor through.
-- **Extend before adding**: When doing TDD, fixing bugs, or iterating after review, update or extend an existing scenario test in place and reuse its fixture rather than stacking duplicate test cases per round. Add a new case or file only for a genuinely distinct contract or failure mode, delete superseded tests as behavior changes, and extract shared test helpers only when 2+ suites use the same shape.
-- **Sharp test hooks**: Mock only external or non-deterministic boundaries (network, LLMs, clock), and fail any request/fault hook that never triggers during its test.
+## 3. Code and Comments
 
-## 6. Diff & Workspace Hygiene
-- **Preserve shared commits**: Once a commit SHA has been shared, use follow-up commits unless a history rewrite is agreed.
-- **Leave unrelated code untouched**: Keep edits strictly scoped to the task; preserve existing formatting and comments outside your changes.
-- **Final hunk-by-hunk diff check**: Before reporting done, review the full `git diff` and verify every added line, branch, guard, helper, generated artifact, and test serves a concrete requirement. Remove leftover debug code, temporary files, and superseded paths.
+- Name symbols, tests, and UI elements for the behavior they represent. Use comments to explain non-obvious constraints or decisions. Cite a technical standard when it helps explain a requirement.
+- Keep planning notes, milestone labels, review IDs, session details, and change history in documentation or commit messages. Omit comments that repeat the code.
+
+## 4. Execution and Escalation
+
+- Read project instructions, relevant design and state documents, and the target code before editing. Plan complex work around dependencies, risks, and verification. Keep delegated work within the agreed scope.
+- Review correctness and simplicity across layers. Prefer types, lints, and executable checks for recurring rules. Verify delegated results by inspecting critical changes and fresh check output yourself.
+- Pause when evidence contradicts an approved design or reveals conflicting sources of truth, inconsistent behavior across layers, or a known need for a breaking migration. Cite the code or runtime evidence, compare fixes, and recommend a path. Propose a small experiment if needed. Get agreement before widening scope. Reopen settled decisions only with new evidence.
+- When the same failure recurs, revisit the owning layer and its invariants before patching again. If attempts stop producing new evidence, summarize what failed and escalate. Follow project-specific review limits.
+
+## 5. Contract Testing
+
+- Give each observable outcome one primary test at the simplest boundary that can prove it. Test pure logic and simulated races in unit suites. Reserve browser and end-to-end tests for real UI, I/O, or integration behavior. Add coverage at another layer only for a distinct failure mode.
+- Extend existing scenarios and reuse fixtures when the contract is unchanged. Add cases for distinct behavior or failures. Remove obsolete expectations when the contract changes. Never weaken, skip, or delete a failing check to force a refactor through.
+- Assert observable results and real failure modes. Avoid tests that mirror implementation details or depend on source text. Never expose production internals solely for tests.
+- Mock only external or nondeterministic boundaries. Keep fixtures from reimplementing production logic. Fail tests when expected request or fault hooks never run. Release resources even on failure. When adding or changing a critical assertion, inject a representative fault and confirm the intended check fails.
+- Run targeted checks while iterating and all applicable checks on the final tree. Report any failures or gaps in verification.
+
+## 6. Workspace Hygiene
+
+- Keep changes scoped to the task. Preserve unrelated edits, formatting, and comments. Once a commit SHA has been shared, use follow-up commits unless a history rewrite is agreed.
+- Review the complete change set before handoff. Inspect semantic changes directly, verify mechanical edits stay in scope, and check generated artifacts against their sources with reproducible builds where available. Remove temporary files, debug code, and obsolete paths introduced by the work.
