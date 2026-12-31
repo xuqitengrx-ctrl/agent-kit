@@ -230,4 +230,23 @@ if [[ "$SKILLS_ONLY" -eq 0 ]]; then
   fi
 fi
 
+if [[ "$SKILLS_ONLY" -eq 0 && "$AGENTS_ONLY" -eq 0 && -d "$REPO_ROOT/.git" ]]; then
+  if hooks_path=$(git -C "$REPO_ROOT" config --get core.hooksPath); then
+    if [[ "$hooks_path" != .githooks ]]; then
+      echo "Keeping custom core.hooksPath. Automatic rule sync was not enabled." >&2
+    fi
+  elif [[ $? -eq 1 ]]; then
+    for hook in "$REPO_ROOT"/.git/hooks/*; do
+      if [[ -f "$hook" && "$hook" != *.sample ]]; then
+        echo "Keeping existing Git hooks. Automatic rule sync was not enabled." >&2
+        exit 0
+      fi
+    done
+    git -C "$REPO_ROOT" config --local core.hooksPath .githooks
+  else
+    echo "Cannot read Git hooks configuration" >&2
+    exit 1
+  fi
+fi
+
 echo "Sync complete."

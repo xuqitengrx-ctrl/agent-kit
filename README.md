@@ -6,6 +6,7 @@ Personal global engineering rules (`AGENTS.md`) and a curated, cross-harness sta
 
 ```text
 agent-kit/
+├── .githooks/         # Sync committed rules after local Git operations
 ├── AGENTS.md          # Universal global engineering rules
 ├── PROVENANCE.md      # Upstream sources, pinned SHAs, licenses, and local edits
 ├── skills/            # 38 portable skills (flat skills/<name>/SKILL.md)
@@ -38,7 +39,15 @@ Because all skills live under `skills/<name>/SKILL.md`, you can also install sel
 npx skills add xuqitengrx-ctrl/agent-kit
 ```
 
+## Automatic rule sync
+
+A full sync enables `core.hooksPath=.githooks` in this clone. Existing hook files or a custom hooks path take precedence. The partial sync flags leave Git configuration alone. Only enable hooks in a trusted checkout because they run code from the checked-out branch.
+
+After a commit, merge (including a fast-forward pull), or rebase, Git runs the rules-only sync through Bash, included with Git for Windows. It preserves local CodeGraph blocks and skips a modified or staged `AGENTS.md`. Hook failures do not undo Git operations. Fix the error and rerun rules-only sync. To disable automatic sync in this clone, run `git config --local core.hooksPath .git/hooks`.
+
 ## Updating Across Machines
+
+Pull on each machine to receive remote changes. Run a full sync once to enable hooks on existing clones and again when skills or profiles change.
 
 ```powershell
 # Windows

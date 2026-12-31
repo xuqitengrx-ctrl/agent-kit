@@ -1,0 +1,2 @@
+#!/bin/sh
+exec sh .githooks/sync-rules.sh "$0"

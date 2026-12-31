@@ -291,4 +291,21 @@ if (-not $SkillsOnly) {
   }
 }
 
+if (-not $SkillsOnly -and -not $AgentsOnly -and (Test-Path -LiteralPath "$repoRoot/.git" -PathType Container)) {
+  $hooksPath = git -C $repoRoot config --get core.hooksPath
+  if ($LASTEXITCODE -gt 1) { throw 'Cannot read Git hooks configuration' }
+  if ($LASTEXITCODE -eq 1) {
+    $existing = Get-ChildItem -LiteralPath "$repoRoot/.git/hooks" -File -Force -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -notlike '*.sample' }
+    if ($existing) {
+      Write-Warning 'Keeping existing Git hooks. Automatic rule sync was not enabled.'
+    } elseif ($PSCmdlet.ShouldProcess($repoRoot, 'Enable automatic rule sync')) {
+      git -C $repoRoot config --local core.hooksPath .githooks
+      if ($LASTEXITCODE) { throw 'Cannot enable automatic rule sync' }
+    }
+  } elseif ($hooksPath -ne '.githooks') {
+    Write-Warning 'Keeping custom core.hooksPath. Automatic rule sync was not enabled.'
+  }
+}
+
 Write-Host 'Sync complete.'
