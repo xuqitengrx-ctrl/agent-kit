@@ -9,8 +9,7 @@ set -euo pipefail
 #   ~/.t3/userdata/providers/antigravity/*/config/ profiles, ensures <profile>/config/skills
 #   links to ~/.gemini/config/skills, and removes legacy repo symlinks in ~/.gemini/config/skills.
 # - Syncs ./AGENTS.md to ~/.agents/AGENTS.md, ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
-#   ~/.t3/userdata/providers/antigravity/*/AGENTS.md profiles, preserving any local
-#   <!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END --> block if present.
+#   ~/.t3/userdata/providers/antigravity/*/AGENTS.md profiles.
 
 SKILLS_ONLY=0
 AGENTS_ONLY=0
@@ -184,26 +183,10 @@ sync_agents_file() {
   local dest="$1"
   mkdir -p "$(dirname "$dest")"
 
-  local tmp
-  tmp="$(mktemp)"
-  trap 'rm -f "$tmp"' RETURN
-
-  if [[ -f "$dest" ]] && grep -q 'CODEGRAPH_START' "$dest" && grep -q 'CODEGRAPH_END' "$dest"; then
-    awk '
-      /<!-- *CODEGRAPH_START *-->/ { keep=1 }
-      keep { print }
-      /<!-- *CODEGRAPH_END *-->/ { keep=0 }
-    ' "$dest" > "$tmp"
-    printf '\n' >> "$tmp"
-    cat "$AGENTS_SRC" >> "$tmp"
-  else
-    cp "$AGENTS_SRC" "$tmp"
-  fi
-
-  if [[ -f "$dest" ]] && cmp -s "$tmp" "$dest"; then
+  if [[ -f "$dest" ]] && cmp -s "$AGENTS_SRC" "$dest"; then
     echo "AGENTS.md -> $dest: unchanged"
   else
-    cp "$tmp" "$dest"
+    cp "$AGENTS_SRC" "$dest"
     echo "AGENTS.md -> $dest: updated"
   fi
 }

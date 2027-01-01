@@ -15,8 +15,6 @@ Syncs AGENTS.md and all portable skills from this repo into local agent harnesse
   ~/.gemini/config/skills (Antigravity skips child junctions inside skills/ on Windows).
 - Copies ./AGENTS.md to ~/.agents/AGENTS.md, ~/.codex/AGENTS.md, ~/.gemini/AGENTS.md, and any existing
   ~/.t3/userdata/providers/antigravity/*/AGENTS.md profiles.
-  If a target AGENTS.md already starts with a machine-local <!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->
-  block, that block is preserved above the synced AGENTS.md.
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -192,24 +190,13 @@ function Sync-AgentsFile([string]$SourcePath, [string]$DestPath) {
     }
   }
 
-  $canonical = (Get-Content -LiteralPath $SourcePath -Raw) -replace "`r`n", "`n"
-  $canonical = $canonical.TrimStart("`r", "`n")
-
-  $desired = $canonical
-  if (Test-Path -LiteralPath $DestPath) {
-    $existing = (Get-Content -LiteralPath $DestPath -Raw) -replace "`r`n", "`n"
-    $m = [regex]::Match($existing, '(?s)<!--\s*CODEGRAPH_START\s*-->.*?<!--\s*CODEGRAPH_END\s*-->')
-    if ($m.Success) {
-      $desired = $m.Value.TrimEnd() + "`n`n" + $canonical
-    }
-    if ($existing -eq $desired) {
-      return 'unchanged'
-    }
+  if ((Test-Path -LiteralPath $DestPath -PathType Leaf) -and
+      [System.Linq.Enumerable]::SequenceEqual([IO.File]::ReadAllBytes($SourcePath), [IO.File]::ReadAllBytes($DestPath))) {
+    return 'unchanged'
   }
 
-  if ($PSCmdlet.ShouldProcess($DestPath, "Write AGENTS.md from $SourcePath")) {
-    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    [System.IO.File]::WriteAllText($DestPath, $desired, $utf8NoBom)
+  if ($PSCmdlet.ShouldProcess($DestPath, "Copy AGENTS.md from $SourcePath")) {
+    [System.IO.File]::Copy($SourcePath, $DestPath, $true)
   }
   return 'updated'
 }

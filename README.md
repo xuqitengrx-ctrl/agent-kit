@@ -43,7 +43,7 @@ npx skills add xuqitengrx-ctrl/agent-kit
 
 A full sync enables `core.hooksPath=.githooks` in this clone. Existing hook files or a custom hooks path take precedence. The partial sync flags leave Git configuration alone. Only enable hooks in a trusted checkout because they run code from the checked-out branch.
 
-After a commit, merge (including a fast-forward pull), or rebase, Git runs the rules-only sync through Bash, included with Git for Windows. It preserves local CodeGraph blocks and skips a modified or staged `AGENTS.md`. Hook failures do not undo Git operations. Fix the error and rerun rules-only sync. To disable automatic sync in this clone, run `git config --local core.hooksPath .git/hooks`.
+After a commit, merge (including a fast-forward pull), or rebase, Git runs the rules-only sync through Bash, included with Git for Windows. It skips sync when the repository copy of `AGENTS.md` has uncommitted changes. Hook failures do not undo Git operations. Fix the error and rerun rules-only sync. To disable automatic sync in this clone, run `git config --local core.hooksPath .git/hooks`.
 
 ## Updating Across Machines
 
@@ -66,7 +66,7 @@ git -C ~/.agent-kit pull && bash ~/.agent-kit/scripts/sync.sh
 - **Kimi Code** reads shared rules from `~/.agents/AGENTS.md` and skills from `~/.agents/skills/`. No Kimi-specific copy is needed.
 - **Antigravity migration:** Sync removes legacy skill links under `~/.gemini/config/skills` only after the global and all existing T3 profile configurations succeed. If a configuration fails, fix the error and rerun sync. Earlier configuration updates can remain in place.
 - **Removed repo skills prune cleanly:** If a skill is removed from `agent-kit/skills/`, re-running `sync` removes dead links that pointed into `agent-kit/skills/`.
-- **`AGENTS.md` stays clean online:** Sync writes `AGENTS.md` to `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`, and existing T3 Antigravity profiles. If a local `AGENTS.md` already has a machine-managed `<!-- CODEGRAPH_START -->...<!-- CODEGRAPH_END -->` block, sync preserves that local block while keeping the repo copy pure.
+- **Global rules:** Sync copies the repository's `AGENTS.md` to `~/.agents/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.gemini/AGENTS.md`, and existing T3 Antigravity profiles. Local additions in those files are overwritten. Identical files are left untouched.
 - **Optional flags:** `-SkillsOnly` / `-AgentsOnly` (PowerShell) or `--skills-only` / `--agents-only` (bash).
 
 ## Included Skills (38)
